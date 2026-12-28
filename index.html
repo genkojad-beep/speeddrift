@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autka - SpeedDrift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#fff; --surface:#f7f7f9; --ink:#121212; --muted:#6b6b76; --badge:#222226; --accent:#e11d2e; --radius:14px; --shadow:0 10px 28px rgba(18,18,18,.08); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Poppins",sans-serif; background:var(--bg); color:var(--ink); }
+    .ticker { background:var(--ink); color:#fff; font-weight:700; font-size:.92rem; padding:10px 0; overflow:hidden; white-space:nowrap; }
+    .ticker__track { display:inline-flex; gap:56px; animation:ticker 22s linear infinite; }
+    @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    header { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid #ececef; }
+    .nav { max-width:1180px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { font-weight:800; font-size:1.3rem; color:var(--ink); text-decoration:none; }
+    .brand span { color:var(--accent); }
+    .cart-link { background:var(--ink); color:#fff; border:0; border-radius:999px; padding:10px 18px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+    .cart-count { background:var(--accent); color:#fff; border-radius:999px; padding:2px 8px; font-size:.8rem; }
+    .promo-bar { max-width:1180px; margin:28px auto 0; padding:0 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .promo-bar h1 { margin:0; font-size:clamp(1.5rem,3vw,2.1rem); font-weight:800; }
+    .eternal-promo { background:var(--surface); border:1px solid #e4e4ea; border-radius:999px; padding:8px 16px; font-size:.9rem; font-weight:700; }
+    .eternal-promo span { color:var(--accent); font-variant-numeric:tabular-nums; }
+    .container { max-width:1180px; margin:0 auto; padding:24px 24px 72px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:28px; }
+    .card-link { text-decoration:none; color:inherit; display:block; }
+    .card { background:var(--bg); border:1px solid #ececef; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; transition:transform .18s ease, box-shadow .18s ease; }
+    .card-link:hover .card { transform:translateY(-4px); box-shadow:0 16px 34px rgba(18,18,18,.12); }
+    .card__media { position:relative; aspect-ratio:1/1; background:var(--surface); overflow:hidden; }
+    .card__media img { width:100%; height:100%; object-fit:cover; display:block; }
+    .promo-tag { position:absolute; left:12px; bottom:12px; background:var(--badge); color:#fff; font-weight:700; font-size:.82rem; padding:6px 11px; border-radius:6px; }
+    .card__body { padding:18px 20px 22px; text-align:center; }
+    .card__title { margin:0 0 8px; font-size:1.15rem; font-weight:700; }
+    .price-row { display:inline-flex; align-items:baseline; gap:10px; font-variant-numeric:tabular-nums; }
+    .price { font-size:1.25rem; font-weight:800; }
+    .price--old { color:var(--muted); text-decoration:line-through; font-size:.98rem; font-weight:600; }
+    .card__countdown { margin-top:8px; font-size:.82rem; color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums; }
+    .drawer-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; justify-content:flex-end; z-index:50; }
+    .drawer-backdrop.is-open { display:flex; }
+    .drawer { width:min(400px,100%); background:#fff; height:100%; padding:24px; display:flex; flex-direction:column; gap:14px; }
+    .drawer__items { flex:1; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+    .cart-item { border:1px solid #ececef; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center; }
+    .btn { border:0; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; }
+    .btn--dark { background:var(--ink); color:#fff; }
+    .btn--accent { background:var(--accent); color:#fff; width:100%; }
+  </style>
+</head>
+<body>
+  <div class="ticker"><div class="ticker__track" id="tickerTrack"></div></div>
+  <header>
+    <nav class="nav">
+      <a class="brand" href="index.html" id="brandLink"></a>
+      <button class="cart-link" id="openCart" type="button">Koszyk <span class="cart-count" id="cartCount">0</span></button>
+    </nav>
+  </header>
+
+  <div class="promo-bar">
+    <h1 id="pageHeading"></h1>
+    <div class="eternal-promo" id="promoBox"></div>
+  </div>
+
+  <main class="container"><section class="grid" id="productGrid"></section></main>
+
+  <div class="drawer-backdrop" id="cartBackdrop" role="dialog" aria-modal="true" aria-label="Koszyk">
+    <aside class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Koszyk</h2>
+        <button class="btn btn--dark" id="closeCart" type="button">Zamknij</button>
+      </div>
+      <div class="drawer__items" id="cartItems"></div>
+      <div style="border-top:1px solid #ececef;padding-top:14px;">
+        <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px;">
+          <span>Razem</span><span id="cartTotal">0,00 zł</span>
+        </div>
+        <button class="btn btn--accent" id="checkoutBtn" type="button">Zamów</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const SHOP_CONFIG = {
+      siteTitle: "Autka - SpeedDrift",
+      brandPrefix: "Speed",
+      brandSuffix: "Drift",
+      contactEmail: "kontakt@SpeedDrift.pl",
+      tickerText: "Darmowa wysyłka od 300 zł",
+      promo: {
+        start: { month: 11, day: 30 },
+        end: { month: 12, day: 18 },
+        label: "Promocja trwa do 18 grudnia • koniec za:",
+        cardLabel: "Koniec promocji za:",
+        inactiveText: "Promocja aktywna od 30.11 do 18.12"
+      },
+      products: [
+        {
+          id: "auto-1",
+          href: "auto1.html",
+          img: "BmwM4.jpg",
+          badge: "Promocja -15%",
+          name: "SpeedDrift™ BMW M4 1:16",
+          price: 249.00,
+          oldPrice: 299.00,
+          story: "Zwinny model do ciasnych zakrętów w domu i na gładkim asfalcie.",
+          specs: "Skala: 1:16 | Napęd: 4WD pod drift | Sterowanie: pilot 2.4 GHz"
+        },
+        {
+          id: "auto-2",
+          href: "auto2.html",
+          img: "Porshe911.jpg",
+          badge: "Promocja -20%",
+          name: "SpeedDrift™ Porsche 911 Turbo",
+          price: 299.00,
+          oldPrice: 379.00,
+          story: "Mocniejszy wariant z naciskiem na płynne przejścia między zakrętami.",
+          specs: "Skala: 1:16 | Napęd: 4WD | Sterowanie: pilot 2.4 GHz"
+        },
+        {
+          id: "auto-3",
+          href: "auto3.html",
+          img: "MustangGtrZefektemdymu.jpg",
+          badge: "Promocja -18%",
+          name: "SpeedDrift™ Mustang GTR Smoke",
+          price: 279.00,
+          oldPrice: 339.00,
+          story: "Efektowny muscle car do efektownych ślizgów i jazdy pokazowej.",
+          specs: "Skala: 1:16 | Napęd: 4WD | Efekt mgiełki/dymu"
+        },
+        {
+          id: "auto-4",
+          href: "auto4.html",
+          img: "Mitshubishi.jpg",
+          badge: "Promocja -12%",
+          name: "SpeedDrift™ Mitsubishi Rally",
+          price: 229.00,
+          oldPrice: 259.00,
+          story: "Klasyczna sylwetka rajdowa do szybkich nawrotów i technicznego toru.",
+          specs: "Skala: 1:16 | Napęd: 4WD | Sterowanie: pilot 2.4 GHz"
+        },
+        {
+          id: "auto-5",
+          href: "auto5.html",
+          img: "JackoDrift.jpg",
+          badge: "Nowość",
+          name: "SpeedDrift™ Jacek",
+          price: 319.00,
+          oldPrice: 369.00,
+          story: "Edycja przygotowana pod długie sekwencje bokiem i precyzyjny gaz.",
+          specs: "Skala: 1:16 | Napęd: 4WD | 2 akumulatory w zestawie"
+        },
+        {
+          id: "auto-6",
+          href: "pacholki.html",
+          img: "Pacholki.jpg",
+          badge: "Akcesoria",
+          name: "Zestaw pachołków na tor drift",
+          price: 49.00,
+          oldPrice: 69.00,
+          story: "Komplet do błyskawicznego ustawiania slalomów i stref driftu.",
+          specs: "Lekkie tworzywo | Wysoka widoczność | Do użytku w domu i na zewnątrz"
+        }
+      ]
+    };
+
+    const CART_KEY = "speeddrift_cart";
+    const fmt = (n) => Number(n || 0).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";
+
+    function getPromoState(now = new Date()) {
+      const { start, end } = SHOP_CONFIG.promo;
+      const year = now.getFullYear();
+      const startDate = new Date(year, start.month - 1, start.day, 0, 0, 0, 0);
+      const endDate = new Date(year, end.month - 1, end.day, 23, 59, 59, 999);
+      const t = now.getTime();
+      return (t >= startDate.getTime() && t <= endDate.getTime())
+        ? { active: true, remainingMs: endDate.getTime() - t }
+        : { active: false, remainingMs: 0 };
+    }
+
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return days > 0 ? `${days}d ${h}:${m}:${s}` : `${h}:${m}:${s}`;
+    }
+
+    function applyPromoUi() {
+      const state = getPromoState();
+      const promoBox = document.getElementById("promoBox");
+      if (state.active) {
+        promoBox.innerHTML = `${SHOP_CONFIG.promo.label} <span class="js-promo-timer">${formatRemaining(state.remainingMs)}</span>`;
+      } else {
+        promoBox.textContent = SHOP_CONFIG.promo.inactiveText;
+      }
+      document.querySelectorAll(".promo-tag, .price--old").forEach((el) => {
+        el.style.display = state.active ? "" : "none";
+      });
+      document.querySelectorAll(".card__countdown").forEach((el) => {
+        el.style.display = state.active ? "" : "none";
+        if (state.active) {
+          el.innerHTML = `${SHOP_CONFIG.promo.cardLabel} <span class="js-promo-timer">${formatRemaining(state.remainingMs)}</span>`;
+        }
+      });
+    }
+
+    const getCart = () => JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+    const setCart = (items) => { localStorage.setItem(CART_KEY, JSON.stringify(items)); renderCart(); };
+
+    function renderCart() {
+      const items = getCart();
+      document.getElementById("cartCount").textContent = items.reduce((a, i) => a + i.qty, 0);
+      document.getElementById("cartTotal").textContent = fmt(items.reduce((a, i) => a + i.price * i.qty, 0));
+      document.getElementById("cartItems").innerHTML = items.length
+        ? items.map((i, idx) => `<div class="cart-item"><div><strong>${i.name}</strong><br /><small>${i.qty} × ${fmt(i.price)}</small></div><button class="btn btn--dark" type="button" onclick="removeCartItem(${idx})">Usuń</button></div>`).join("")
+        : "<p style='color:#6b6b76;'>Koszyk jest pusty.</p>";
+    }
+    window.removeCartItem = (idx) => { const c = getCart(); c.splice(idx, 1); setCart(c); };
+
+    function renderCards(cards) {
+      document.getElementById("productGrid").innerHTML = cards.map((c) => `
+        <a class="card-link" href="${c.href}">
+          <article class="card">
+            <div class="card__media">
+              <img src="${c.img}" alt="${c.name}" />
+              <span class="promo-tag">${c.badge}</span>
+            </div>
+            <div class="card__body">
+              <h2 class="card__title">${c.name}</h2>
+              <div class="price-row">
+                <span class="price">${fmt(c.price)}</span>
+                <span class="price--old">${fmt(c.oldPrice)}</span>
+              </div>
+              <div class="card__countdown"></div>
+            </div>
+          </article>
+        </a>
+      `).join("");
+    }
+
+    function init() {
+      document.title = SHOP_CONFIG.siteTitle;
+      document.getElementById("pageHeading").textContent = SHOP_CONFIG.siteTitle;
+      document.getElementById("brandLink").innerHTML = `${SHOP_CONFIG.brandPrefix}<span>${SHOP_CONFIG.brandSuffix}</span>`;
+      document.getElementById("tickerTrack").innerHTML = Array(6).fill(`<span>${SHOP_CONFIG.tickerText}</span>`).join("");
+
+      renderCards(SHOP_CONFIG.products);
+      applyPromoUi();
+      setInterval(applyPromoUi, 1000);
+      renderCart();
+    }
+
+    document.getElementById("openCart").addEventListener("click", () => { renderCart(); document.getElementById("cartBackdrop").classList.add("is-open"); });
+    document.getElementById("closeCart").addEventListener("click", () => { document.getElementById("cartBackdrop").classList.remove("is-open"); });
+    document.getElementById("checkoutBtn").addEventListener("click", () => { alert(getCart().length ? "Zamówienie zapisane lokalnie." : "Koszyk jest pusty."); });
+    init();
+  </script>
+</body>
+</html>

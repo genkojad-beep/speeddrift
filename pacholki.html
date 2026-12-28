@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zestaw pachołków na tor drift - SpeedDrift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#fff; --surface:#f7f7f9; --ink:#121212; --muted:#6b6b76; --badge:#222226; --accent:#e11d2e; --radius:14px; --shadow:0 10px 28px rgba(18,18,18,.08); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Poppins",sans-serif; background:var(--bg); color:var(--ink); }
+    .ticker { background:var(--ink); color:#fff; font-weight:700; font-size:.92rem; padding:10px 0; overflow:hidden; white-space:nowrap; }
+    .ticker__track { display:inline-flex; gap:56px; animation:ticker 22s linear infinite; }
+    @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    header { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid #ececef; }
+    .nav { max-width:1180px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { font-weight:800; font-size:1.3rem; color:var(--ink); text-decoration:none; }
+    .brand span { color:var(--accent); }
+    .nav-actions { display:flex; align-items:center; gap:12px; }
+    .back-link { color:var(--ink); text-decoration:none; font-weight:600; font-size:.95rem; }
+    .cart-link { background:var(--ink); color:#fff; border:0; border-radius:999px; padding:10px 18px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+    .cart-count { background:var(--accent); color:#fff; border-radius:999px; padding:2px 8px; font-size:.8rem; }
+    .container { max-width:1180px; margin:0 auto; padding:32px 24px 72px; }
+    .product { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:36px; align-items:start; }
+    .media { position:relative; background:var(--surface); border-radius:var(--radius); overflow:hidden; border:1px solid #ececef; box-shadow:var(--shadow); aspect-ratio:1/1; }
+    .media img { width:100%; height:100%; object-fit:cover; display:block; }
+    .promo-tag { position:absolute; left:14px; bottom:14px; background:var(--badge); color:#fff; font-weight:700; font-size:.85rem; padding:6px 12px; border-radius:6px; }
+    h1 { margin:0 0 12px; font-size:clamp(1.6rem,3vw,2.3rem); font-weight:800; }
+    .price-row { display:flex; align-items:baseline; gap:12px; margin-bottom:14px; font-variant-numeric:tabular-nums; }
+    .price { font-size:1.6rem; font-weight:800; }
+    .price--old { color:var(--muted); text-decoration:line-through; font-size:1.1rem; }
+    .promo-pill { display:inline-block; background:var(--surface); border:1px solid #e4e4ea; border-radius:999px; padding:6px 14px; font-size:.88rem; font-weight:700; margin-bottom:18px; }
+    .promo-pill span { color:var(--accent); font-variant-numeric:tabular-nums; }
+    .story { margin:0 0 18px; color:#2b2b30; line-height:1.65; }
+    .specs { background:var(--surface); border:1px solid #ececef; border-radius:12px; padding:14px 16px; font-size:.95rem; margin-bottom:22px; }
+    .btn { border:0; border-radius:10px; padding:12px 18px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn--dark { background:var(--ink); color:#fff; }
+    .btn--accent { background:var(--accent); color:#fff; padding:14px 24px; font-size:1rem; }
+    .drawer-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; justify-content:flex-end; z-index:50; }
+    .drawer-backdrop.is-open { display:flex; }
+    .drawer { width:min(400px,100%); background:#fff; height:100%; padding:24px; display:flex; flex-direction:column; gap:14px; }
+    .drawer__items { flex:1; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+    .cart-item { border:1px solid #ececef; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center; }
+  </style>
+</head>
+<body>
+  <div class="ticker"><div class="ticker__track" id="tickerTrack"></div></div>
+  <header>
+    <nav class="nav">
+      <a class="brand" href="index.html">Speed<span>Drift</span></a>
+      <div class="nav-actions">
+        <a class="back-link" href="index.html">← Wszystkie modele</a>
+        <button class="cart-link" id="openCart" type="button">Koszyk <span class="cart-count" id="cartCount">0</span></button>
+      </div>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="product">
+      <div class="media"><img id="pImg" src="" alt="" /><span class="promo-tag" id="pBadge"></span></div>
+      <div>
+        <h1 id="pName"></h1>
+        <div class="price-row"><span class="price" id="pPrice"></span><span class="price--old" id="pOldPrice"></span></div>
+        <div class="promo-pill" id="promoBox"></div>
+        <p class="story" id="pStory"></p>
+        <div class="specs" id="pSpecs"></div>
+        <button class="btn btn--accent" id="addToCart" type="button">Dodaj do koszyka</button>
+      </div>
+    </section>
+  </main>
+  <div class="drawer-backdrop" id="cartBackdrop" role="dialog" aria-modal="true" aria-label="Koszyk">
+    <aside class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;">Koszyk</h2><button class="btn btn--dark" id="closeCart" type="button">Zamknij</button></div>
+      <div class="drawer__items" id="cartItems"></div>
+      <div style="border-top:1px solid #ececef;padding-top:14px;">
+        <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px;"><span>Razem</span><span id="cartTotal">0,00 zł</span></div>
+        <button class="btn btn--accent" style="width:100%;" id="checkoutBtn" type="button">Zamów</button>
+      </div>
+    </aside>
+  </div>
+  <script>
+    const PRODUCT = { id:"auto-6", href:"pacholki.html", img:"Pacholki.jpg", badge:"Akcesoria", name:"Zestaw pachołków na tor drift", price:49.00, oldPrice:69.00, story:"Komplet do błyskawicznego ustawiania slalomów i stref driftu.", specs:"Lekkie tworzywo | Wysoka widoczność | Do użytku w domu i na zewnątrz" };
+    const PROMO = { start:{month:11,day:30}, end:{month:12,day:18}, label:"Koniec promocji za:", inactiveText:"Promocja aktywna od 30.11 do 18.12" };
+    const CART_KEY = "speeddrift_cart";
+    const fmt = (n) => Number(n||0).toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
+    function getPromoState(now=new Date()){const y=now.getFullYear(),s=new Date(y,PROMO.start.month-1,PROMO.start.day,0,0,0,0),e=new Date(y,PROMO.end.month-1,PROMO.end.day,23,59,59,999),t=now.getTime();return(t>=s.getTime()&&t<=e.getTime())?{active:true,remainingMs:e.getTime()-t}:{active:false,remainingMs:0};}
+    function formatRemaining(ms){const ts=Math.max(0,Math.floor(ms/1000)),d=Math.floor(ts/86400),h=String(Math.floor((ts%86400)/3600)).padStart(2,"0"),m=String(Math.floor((ts%3600)/60)).padStart(2,"0"),s=String(ts%60).padStart(2,"0");return d>0?`${d}d ${h}:${m}:${s}`:`${h}:${m}:${s}`;}
+    function applyPromoUi(){const st=getPromoState(),box=document.getElementById("promoBox"),badge=document.getElementById("pBadge"),oldP=document.getElementById("pOldPrice");if(st.active){box.innerHTML=`${PROMO.label} <span>${formatRemaining(st.remainingMs)}</span>`;badge.style.display="";oldP.style.display="";}else{box.textContent=PROMO.inactiveText;badge.style.display="none";oldP.style.display="none";}}
+    const getCart=()=>JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+    const setCart=(items)=>{localStorage.setItem(CART_KEY,JSON.stringify(items));renderCart();};
+    function renderCart(){const items=getCart();document.getElementById("cartCount").textContent=items.reduce((a,i)=>a+i.qty,0);document.getElementById("cartTotal").textContent=fmt(items.reduce((a,i)=>a+i.price*i.qty,0));document.getElementById("cartItems").innerHTML=items.length?items.map((i,idx)=>`<div class="cart-item"><div><strong>${i.name}</strong><br /><small>${i.qty} × ${fmt(i.price)}</small></div><button class="btn btn--dark" type="button" onclick="removeCartItem(${idx})">Usuń</button></div>`).join(""):`<p style="color:#6b6b76;">Koszyk jest pusty.</p>`;}
+    window.removeCartItem=(idx)=>{const c=getCart();c.splice(idx,1);setCart(c);};
+    document.getElementById("tickerTrack").innerHTML=Array(6).fill("<span>Darmowa wysyłka od 300 zł</span>").join("");
+    document.title=`${PRODUCT.name} - SpeedDrift`;
+    document.getElementById("pImg").src=PRODUCT.img; document.getElementById("pImg").alt=PRODUCT.name;
+    document.getElementById("pBadge").textContent=PRODUCT.badge; document.getElementById("pName").textContent=PRODUCT.name;
+    document.getElementById("pPrice").textContent=fmt(PRODUCT.price); document.getElementById("pOldPrice").textContent=fmt(PRODUCT.oldPrice);
+    document.getElementById("pStory").textContent=PRODUCT.story; document.getElementById("pSpecs").textContent=PRODUCT.specs;
+    document.getElementById("addToCart").addEventListener("click",()=>{const c=getCart(),e=c.find(i=>i.id===PRODUCT.id);if(e)e.qty+=1;else c.push({id:PRODUCT.id,name:PRODUCT.name,price:PRODUCT.price,qty:1});setCart(c);document.getElementById("cartBackdrop").classList.add("is-open");});
+    document.getElementById("openCart").addEventListener("click",()=>{renderCart();document.getElementById("cartBackdrop").classList.add("is-open");});
+    document.getElementById("closeCart").addEventListener("click",()=>{document.getElementById("cartBackdrop").classList.remove("is-open");});
+    document.getElementById("checkoutBtn").addEventListener("click",()=>{alert(getCart().length?"Zamówienie zapisane lokalnie.":"Koszyk jest pusty.");});
+    applyPromoUi(); setInterval(applyPromoUi,1000); renderCart();
+  </script>
+</body>
+</html>
