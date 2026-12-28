@@ -35,6 +35,8 @@
     .promo-pill span { color:var(--accent); font-variant-numeric:tabular-nums; }
     .story { margin:0 0 18px; color:#2b2b30; line-height:1.65; }
     .specs { background:var(--surface); border:1px solid #ececef; border-radius:12px; padding:14px 16px; font-size:.95rem; margin-bottom:22px; }
+    .specs ul { margin:8px 0 0; padding-left:18px; line-height:1.6; }
+    .note { font-size:.84rem; color:var(--muted); margin:0 0 18px; line-height:1.5; }
     .btn { border:0; border-radius:10px; padding:12px 18px; font-weight:700; cursor:pointer; font-family:inherit; }
     .btn--dark { background:var(--ink); color:#fff; }
     .btn--accent { background:var(--accent); color:#fff; padding:14px 24px; font-size:1rem; }
@@ -65,6 +67,7 @@
         <div class="promo-pill" id="promoBox"></div>
         <p class="story" id="pStory"></p>
         <div class="specs" id="pSpecs"></div>
+        <p class="note" id="pNote"></p>
         <button class="btn btn--accent" id="addToCart" type="button">Dodaj do koszyka</button>
       </div>
     </section>
@@ -80,7 +83,26 @@
     </aside>
   </div>
   <script>
-    const PRODUCT = { id:"auto-1", href:"auto1.html", img:"BmwM4.jpg", badge:"Promocja -15%", name:"SpeedDrift® BMW M4 1:16", price:249.00, oldPrice:299.00, story:"Zwinny model do ciasnych zakrętów w domu i na gładkim asfalcie.", specs:"Skala: 1:16 | Napęd: 4WD pod drift | Sterowanie: pilot 2.4 GHz" };
+    const PRODUCT = {
+      id:"auto-1",
+      href:"auto1.html",
+      img:"BmwM4.jpg",
+      badge:"Promocja -15%",
+      name:"SpeedDrift® BMW M4 1:16",
+      price:249.00,
+      oldPrice:299.00,
+      story:"Zwinny model RC do ciasnych zakrętów w domu i na gładkim asfalcie — świetna frajda dla dzieci, rodziców i fanów motoryzacji. Łatwy w obsłudze, daje mnóstwo satysfakcji z nauki poślizgów i super sprawdza się jako prezent.",
+      specsTitle:"Parametry i cechy (zgodnie z kartą modelu)",
+      specsItems:[
+        "Skala: 1:16",
+        "Napęd: 4WD pod drift",
+        "Sterowanie: pilot 2.4 GHz",
+        "Zastosowanie: gładkie podłogi w domu, równe nawierzchnie",
+        "Dla kogo: dzieci i początkujący fani RC — ćwiczenie koordynacji ręka–oko",
+        "Uwaga: dane referencyjne z notatek (np. BMW M4 CSL 1:16 ok. 30 cm, 860 g, do 9 km/h) traktuj wyłącznie jako orientacyjne, dopóki nie potwierdzisz zawartości pudełka"
+      ],
+      note:"Wersja demonstracyjna koszyka zapisuje zamówienia lokalnie w przeglądarce."
+    };
     const PROMO = { start:{month:11,day:30}, end:{month:12,day:18}, label:"Koniec promocji za:", inactiveText:"Promocja aktywna od 30.11 do 18.12" };
     const CART_KEY = "speeddrift_cart";
     const fmt = (n) => Number(n||0).toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
@@ -96,7 +118,9 @@
     document.getElementById("pImg").src=PRODUCT.img; document.getElementById("pImg").alt=PRODUCT.name;
     document.getElementById("pBadge").textContent=PRODUCT.badge; document.getElementById("pName").textContent=PRODUCT.name;
     document.getElementById("pPrice").textContent=fmt(PRODUCT.price); document.getElementById("pOldPrice").textContent=fmt(PRODUCT.oldPrice);
-    document.getElementById("pStory").textContent=PRODUCT.story; document.getElementById("pSpecs").textContent=PRODUCT.specs;
+    document.getElementById("pStory").textContent=PRODUCT.story;
+    document.getElementById("pSpecs").innerHTML=`<strong>${PRODUCT.specsTitle}</strong><ul>${PRODUCT.specsItems.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+    document.getElementById("pNote").textContent=PRODUCT.note;
     document.getElementById("addToCart").addEventListener("click",()=>{const c=getCart(),e=c.find(i=>i.id===PRODUCT.id);if(e)e.qty+=1;else c.push({id:PRODUCT.id,name:PRODUCT.name,price:PRODUCT.price,qty:1});setCart(c);document.getElementById("cartBackdrop").classList.add("is-open");});
     document.getElementById("openCart").addEventListener("click",()=>{renderCart();document.getElementById("cartBackdrop").classList.add("is-open");});
     document.getElementById("closeCart").addEventListener("click",()=>{document.getElementById("cartBackdrop").classList.remove("is-open");});

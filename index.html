@@ -10,7 +10,7 @@
   <style>
     :root { --bg:#fff; --surface:#f7f7f9; --ink:#121212; --muted:#6b6b76; --badge:#222226; --accent:#e11d2e; --radius:14px; --shadow:0 10px 28px rgba(18,18,18,.08); }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:"Poppins",sans-serif; background:var(--bg); color:var(--ink); }
+    body { margin:0; font-family:"Poppins",sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; display:flex; flex-direction:column; }
     .ticker { background:var(--ink); color:#fff; font-weight:700; font-size:.92rem; padding:10px 0; overflow:hidden; white-space:nowrap; }
     .ticker__track { display:inline-flex; gap:56px; animation:ticker 22s linear infinite; }
     @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
@@ -20,11 +20,11 @@
     .brand span { color:var(--accent); }
     .cart-link { background:var(--ink); color:#fff; border:0; border-radius:999px; padding:10px 18px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
     .cart-count { background:var(--accent); color:#fff; border-radius:999px; padding:2px 8px; font-size:.8rem; }
-    .promo-bar { max-width:1180px; margin:28px auto 0; padding:0 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .promo-bar { max-width:1180px; width:100%; margin:28px auto 0; padding:0 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
     .promo-bar h1 { margin:0; font-size:clamp(1.5rem,3vw,2.1rem); font-weight:800; }
     .eternal-promo { background:var(--surface); border:1px solid #e4e4ea; border-radius:999px; padding:8px 16px; font-size:.9rem; font-weight:700; }
     .eternal-promo span { color:var(--accent); font-variant-numeric:tabular-nums; }
-    .container { max-width:1180px; margin:0 auto; padding:24px 24px 72px; }
+    .container { max-width:1180px; width:100%; margin:0 auto; padding:24px 24px 72px; flex:1; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:28px; }
     .card-link { text-decoration:none; color:inherit; display:block; }
     .card { background:var(--bg); border:1px solid #ececef; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; transition:transform .18s ease, box-shadow .18s ease; }
@@ -38,6 +38,11 @@
     .price { font-size:1.25rem; font-weight:800; }
     .price--old { color:var(--muted); text-decoration:line-through; font-size:.98rem; font-weight:600; }
     .card__countdown { margin-top:8px; font-size:.82rem; color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums; }
+    footer { background:var(--surface); border-top:1px solid #ececef; margin-top:auto; }
+    .footer__inner { max-width:1180px; margin:0 auto; padding:24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; font-size:.9rem; color:var(--muted); }
+    .footer__links { display:flex; flex-wrap:wrap; align-items:center; gap:18px; }
+    .footer__links a { color:var(--ink); text-decoration:none; font-weight:600; }
+    .footer__links a:hover { color:var(--accent); text-decoration:underline; }
     .drawer-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; justify-content:flex-end; z-index:50; }
     .drawer-backdrop.is-open { display:flex; }
     .drawer { width:min(400px,100%); background:#fff; height:100%; padding:24px; display:flex; flex-direction:column; gap:14px; }
@@ -63,6 +68,16 @@
   </div>
 
   <main class="container"><section class="grid" id="productGrid"></section></main>
+
+  <footer>
+    <div class="footer__inner">
+      <div id="footerMeta"></div>
+      <nav class="footer__links" aria-label="Dokumenty prawne">
+        <a href="regulamin.html">Regulamin</a>
+        <a href="polityka-prywatnosci.html">Polityka prywatności</a>
+      </nav>
+    </div>
+  </footer>
 
   <div class="drawer-backdrop" id="cartBackdrop" role="dialog" aria-modal="true" aria-label="Koszyk">
     <aside class="drawer">
@@ -245,6 +260,8 @@
       document.getElementById("pageHeading").textContent = SHOP_CONFIG.siteTitle;
       document.getElementById("brandLink").innerHTML = `${SHOP_CONFIG.brandPrefix}<span>${SHOP_CONFIG.brandSuffix}</span>`;
       document.getElementById("tickerTrack").innerHTML = Array(6).fill(`<span>${SHOP_CONFIG.tickerText}</span>`).join("");
+      const year = new Date().getFullYear();
+      document.getElementById("footerMeta").textContent = `© ${year} ${SHOP_CONFIG.brandPrefix}${SHOP_CONFIG.brandSuffix} • ${SHOP_CONFIG.contactEmail}`;
 
       renderCards(SHOP_CONFIG.products);
       applyPromoUi();
